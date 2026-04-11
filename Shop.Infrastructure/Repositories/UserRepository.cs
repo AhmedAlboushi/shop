@@ -12,16 +12,23 @@ namespace Shop.Infrastructure.Repositories
         {
         }
 
+        public async Task<bool> DoesUserEmailExist(string email)
+        {
+            return await _context.Users.AnyAsync(u => u.Email == email);
+
+        }
+
         public async Task<bool> DoesUserNameExist(string username)
         {
             return await _context.Users.AnyAsync(u => u.UserName == username);
         }
 
-        public override async Task<IReadOnlyList<User>> GetAllAsync()
+        public async Task<IReadOnlyList<User>> GetAllAsync(int page,int pageSize)
         {
-          return await _context.Users.ToListAsync();
-         
-
+          return await _context.Users
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
          
         }
 

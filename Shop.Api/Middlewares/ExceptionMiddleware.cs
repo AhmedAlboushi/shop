@@ -18,12 +18,12 @@
             }
             catch (Exception ex)
             {
-
+             await HandleExceptionAsync(context, ex);
             }
         }
 
 
-        public static Task HandleException(HttpContext context,Exception ex)
+        public static Task HandleExceptionAsync(HttpContext context,Exception ex)
         {
             context.Response.StatusCode = ex switch
             {

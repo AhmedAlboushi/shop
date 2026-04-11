@@ -2,6 +2,7 @@
 using Shop.Core.Dtos.User;
 using Shop.Core.Entities;
 using Shop.Core.Enums;
+using Shop.Core.Interfaces;
 using Shop.Core.Interfaces.IRepositories;
 using Shop.Core.Interfaces.IServices;
 using System.Linq;
@@ -9,15 +10,18 @@ namespace Shop.Core.Services
 {
     public class UserService : IUserService
     {
-        private readonly IUserRepository _userRepository;
-        public UserService(IUserRepository userRepository)
+        private readonly IUnitOfWork _unitOfWork;
+        public UserService(IUnitOfWork unitOfWork)
         {
-            _userRepository = userRepository;
+            _unitOfWork = unitOfWork;
         }
 
-        public async Task CreateUserAsync(CreateUserDto userDto)
+        public async Task<UserDto> CreateUserAsync(CreateUserDto userDto)
         {
-            if (await _userRepository.DoesUserNameExist(userDto.UserName)) throw new InvalidOperationException("Username already exists");
+            if (await _unitOfWork.Users.DoesUserNameExist(userDto.UserName)) throw new InvalidOperationException("Username already exists");
+
+            if (await _unitOfWork.Users.DoesUserEmailExist(userDto.Email)) throw new InvalidOperationException("Email already exists");
+
 
             var user = new User()
             {
@@ -28,12 +32,24 @@ namespace Shop.Core.Services
                 PasswordHash = BCrypt.Net.BCrypt.HashPassword(userDto.Password),
                 RoleId = (short)UserRole.Customer
             };
-            await _userRepository.AddAsync(user);
+            await _unitOfWork.Users.AddAsync(user);
+
+            await _unitOfWork.CompleteAsync();
+
+            return new UserDto
+            {
+                UserId = user.UserId,
+                UserName = user.UserName,
+                Email = user.Email,
+                IsActive = user.IsActive,
+                CreatedAt = user.CreatedAt,
+                RoleName = ((UserRole)(user.RoleId)).ToString()
+            };
         }
 
-        public async Task<IReadOnlyList<UserDto>> GetAllUsersAsync()
+        public async Task<IReadOnlyList<UserDto>> GetAllUsersAsync(int page = 1,int pageSize = 20)
         {
-            var users = await _userRepository.GetAllAsync();
+            var users = await _unitOfWork.Users.GetAllAsync(page, pageSize);
 
 
             return users.Select(user => new UserDto()
@@ -49,7 +65,7 @@ namespace Shop.Core.Services
 
         public async Task<UserDto?> GetUserByEmailAsync(string email)
         {
-           var user = await _userRepository.GetByEmailAsync(email);
+           var user = await _unitOfWork.Users.GetByEmailAsync(email);
 
             if (user == null) throw new KeyNotFoundException("User doesn't exist");
 
@@ -67,7 +83,7 @@ namespace Shop.Core.Services
 
         public async Task<UserDto?> GetUserByIdAsync(int userId)
         {
-            var user = await _userRepository.GetByIdAsync(userId);
+            var user = await _unitOfWork.Users.GetByIdAsync(userId);
 
             if (user == null) throw new KeyNotFoundException("User doesn't exist");
 
@@ -85,7 +101,7 @@ namespace Shop.Core.Services
         public async Task<UserDto?> GetUserByUsernameAsync(string username)
         {
 
-            var user = await _userRepository.GetByUsernameAsync(username);
+            var user = await _unitOfWork.Users.GetByUsernameAsync(username);
 
             if (user == null) throw new KeyNotFoundException("User doesn't exist");
 
@@ -100,22 +116,28 @@ namespace Shop.Core.Services
             };
         }
 
-        public async Task UpdateUserAsync(int userId,UpdateUserDto userDto)
+        public async Task<UserDto> UpdateUserAsync(int userId,UpdateUserDto userDto)
         {
-            var user = await _userRepository.GetByIdAsync(userId);
+            var user = await _unitOfWork.Users.GetByIdAsync(userId);
 
             if (user == null) throw new KeyNotFoundException("User doesn't exist");
-            if (await _userRepository.DoesUserNameExist(userDto.UserName)) throw new InvalidOperationException("Username already exists");
+            if (await _unitOfWork.Users.DoesUserNameExist(userDto.UserName)) throw new InvalidOperationException("Username already exists");
 
 
 
             user.UserName = userDto.UserName;
 
-           _userRepository.Update(user);
+           _unitOfWork.Users.Update(user);
 
 
-            // PUT UNIT WORK HERE!
+           await _unitOfWork.CompleteAsync();
 
+            return new UserDto
+            {
+                UserId = user.UserId,
+                UserName = user.UserName,
+                Email = user.Email
+            };
 
         }
     }

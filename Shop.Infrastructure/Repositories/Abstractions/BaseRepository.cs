@@ -34,8 +34,6 @@ namespace Shop.Infrastructure.Repositories.Abstractions
         }
 
 
-        public abstract Task<IReadOnlyList<T>> GetAllAsync();
-
 
     }
 }
