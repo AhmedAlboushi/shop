@@ -16,37 +16,6 @@ namespace Shop.Core.Services
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<UserDto> CreateUserAsync(CreateUserDto userDto)
-        {
-            if (await _unitOfWork.Users.DoesUserNameExist(userDto.UserName)) throw new InvalidOperationException("Username already exists");
-
-            if (await _unitOfWork.Users.DoesUserEmailExist(userDto.Email)) throw new InvalidOperationException("Email already exists");
-
-
-            var user = new User()
-            {
-                UserName = userDto.UserName,
-                CreatedAt = DateTime.UtcNow,
-                Email = userDto.Email,
-                IsActive = true,
-                PasswordHash = BCrypt.Net.BCrypt.HashPassword(userDto.Password),
-                RoleId = (short)UserRole.Customer
-            };
-            await _unitOfWork.Users.AddAsync(user);
-
-            await _unitOfWork.CompleteAsync();
-
-            return new UserDto
-            {
-                UserId = user.UserId,
-                UserName = user.UserName,
-                Email = user.Email,
-                IsActive = user.IsActive,
-                CreatedAt = user.CreatedAt,
-                RoleName = ((UserRole)(user.RoleId)).ToString()
-            };
-        }
-
         public async Task<IReadOnlyList<UserDto>> GetAllUsersAsync(int page = 1,int pageSize = 20)
         {
             var users = await _unitOfWork.Users.GetAllAsync(page, pageSize);

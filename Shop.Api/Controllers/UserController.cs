@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Shop.Core.Dtos.User;
 using Shop.Core.Entities;
@@ -17,7 +18,7 @@ namespace Shop.Api.Controllers
             _userService = userService;
         }
 
-
+        [Authorize]
         [HttpGet]
         public async Task<ActionResult<ICollection<UserDto>>> GetAllUsers([FromQuery] int page = 1, [FromQuery] int pageSize=20)
         {
@@ -55,14 +56,6 @@ namespace Shop.Api.Controllers
             return Ok(userDto);
         }
 
-        [HttpPost]
-
-        public async Task<ActionResult> CreateUser(CreateUserDto userDto)
-        {
-           var createdUser = await _userService.CreateUserAsync(userDto);
-
-            return CreatedAtAction(nameof(GetUserById), new { userId = createdUser.UserId }, createdUser);
-        }
 
         [HttpPut("{userId}")]
 
