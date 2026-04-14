@@ -8,6 +8,7 @@ namespace Shop.Core.Entities
 
         public string Email { get; set; }
 
+        public string Phone { get; set; }
         public string PasswordHash { get; set; }
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
@@ -19,5 +20,7 @@ namespace Shop.Core.Entities
         public Role Role { get; set; }
 
         public UserCredential UserCredential { get; set; }
+
+        public ICollection<UserAddress> UserAddresses { get; set; }
     }
 }

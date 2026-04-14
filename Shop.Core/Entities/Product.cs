@@ -6,14 +6,17 @@ namespace Shop.Core.Entities
 
         public int ProductId { get; set; }
 
+        public int MerchantId { get; set; }
         public string ProductName { get; set; }
 
         public decimal Price { get; set; }
 
-        public ICollection<ProductCategory> ProductCategories { get; set; }
+        public bool IsActive { get; set; }  
 
+        public bool IsDeleted { get; set; }
+        public Merchant Merchant { get; set; }
+        public ICollection<Category> Categories { get; set; }
 
-        public ICollection<BasketItem> BasketItems { get; set; }
 
     }
 }

@@ -18,6 +18,10 @@ namespace Shop.Infrastructure.Data
         public DbSet<Basket> Baskets { get; set; }
         public DbSet<BasketItem> BasketItems { get; set; }
 
+        public DbSet<Merchant> Merchants { get; set; }
+        public DbSet<UserAddress> UserAddresses { get; set; }
+        
+
 
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -28,18 +32,30 @@ namespace Shop.Infrastructure.Data
             {
                 entity.HasIndex(u => u.UserName)
                 .IsUnique();
-                entity.Property(u => u.CreatedAt).HasDefaultValueSql("NOW()");
+                entity.Property(u => u.UserName)
+                .HasMaxLength(20);
 
-                entity.Property(u => u.UserName).HasMaxLength(20);
-                entity.Property(u => u.Email).HasMaxLength(255);
-                entity.Property(u => u.PasswordHash).HasMaxLength(255);
+                entity.Property(u => u.CreatedAt).
+                HasDefaultValueSql("NOW()");
 
+                entity.HasIndex(u => u.Email)
+                .IsUnique();
+                entity.Property(u => u.Email)
+                .HasMaxLength(255);
+
+                entity.Property(u => u.PasswordHash)
+                .HasMaxLength(255);
+
+                entity.Property(u => u.Phone)
+                .HasMaxLength(15);
             });
             modelBuilder.Entity<Role>(entity =>
             {
                 entity.HasData(
                                   new Role { RoleId = 1, RoleName = "Admin" },
-                                  new Role { RoleId = 2, RoleName = "Customer" }
+                                  new Role { RoleId = 2, RoleName = "Merchant" },
+                                  new Role { RoleId = 3, RoleName = "Customer" }
+
                               );
 
             });
@@ -82,6 +98,24 @@ namespace Shop.Infrastructure.Data
             modelBuilder.Entity<BasketItem>(entity =>
             {
                 entity.HasIndex(b => b.BasketId);
+            });
+
+            modelBuilder.Entity<Merchant>(entity =>
+            {
+                entity.Property(m => m.CompanyName).
+                HasMaxLength(50);
+                entity.Property(m => m.Description)
+                .HasMaxLength(500);
+            });
+
+            modelBuilder.Entity<UserAddress>(entity =>
+            {
+                entity.Property(x => x.City).HasMaxLength(50);
+                entity.Property(x => x.District).HasMaxLength(50);
+                entity.Property(x => x.Street).HasMaxLength(100);
+                entity.Property(x => x.BuildingNo).HasMaxLength(15);
+                entity.Property(x => x.ApartmentNo).HasMaxLength(15);
+                entity.Property(x => x.Notes).HasMaxLength(250);
             });
         }
     }

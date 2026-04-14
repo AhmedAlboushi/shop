@@ -22,6 +22,21 @@ namespace Shop.Infrastructure.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("CategoryProduct", b =>
+                {
+                    b.Property<int>("CategoriesCategoryId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ProductsProductId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("CategoriesCategoryId", "ProductsProductId");
+
+                    b.HasIndex("ProductsProductId");
+
+                    b.ToTable("CategoryProduct");
+                });
+
             modelBuilder.Entity("Shop.Core.Entities.Basket", b =>
                 {
                     b.Property<int>("BasketId")
@@ -82,12 +97,45 @@ namespace Shop.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
                     b.HasKey("CategoryId");
 
                     b.HasIndex("CategoryName")
                         .IsUnique();
 
                     b.ToTable("Categories");
+                });
+
+            modelBuilder.Entity("Shop.Core.Entities.Merchant", b =>
+                {
+                    b.Property<int>("MerchantId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("MerchantId"));
+
+                    b.Property<string>("CompanyName")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("MerchantId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Merchants");
                 });
 
             modelBuilder.Entity("Shop.Core.Entities.Product", b =>
@@ -98,6 +146,15 @@ namespace Shop.Infrastructure.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ProductId"));
 
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("MerchantId")
+                        .HasColumnType("integer");
+
                     b.Property<decimal>("Price")
                         .HasColumnType("numeric");
 
@@ -106,6 +163,8 @@ namespace Shop.Infrastructure.Migrations
                         .HasColumnType("text");
 
                     b.HasKey("ProductId");
+
+                    b.HasIndex("MerchantId");
 
                     b.HasIndex("ProductName");
 
@@ -163,6 +222,11 @@ namespace Shop.Infrastructure.Migrations
                         new
                         {
                             RoleId = 2,
+                            RoleName = "Merchant"
+                        },
+                        new
+                        {
+                            RoleId = 3,
                             RoleName = "Customer"
                         });
                 });
@@ -193,6 +257,11 @@ namespace Shop.Infrastructure.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("character varying(255)");
 
+                    b.Property<string>("Phone")
+                        .IsRequired()
+                        .HasMaxLength(15)
+                        .HasColumnType("character varying(15)");
+
                     b.Property<int>("RoleId")
                         .HasColumnType("integer");
 
@@ -203,12 +272,62 @@ namespace Shop.Infrastructure.Migrations
 
                     b.HasKey("UserId");
 
+                    b.HasIndex("Email")
+                        .IsUnique();
+
                     b.HasIndex("RoleId");
 
                     b.HasIndex("UserName")
                         .IsUnique();
 
                     b.ToTable("Users");
+                });
+
+            modelBuilder.Entity("Shop.Core.Entities.UserAddress", b =>
+                {
+                    b.Property<int>("UserAddressId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("UserAddressId"));
+
+                    b.Property<string>("ApartmentNo")
+                        .IsRequired()
+                        .HasMaxLength(15)
+                        .HasColumnType("character varying(15)");
+
+                    b.Property<string>("BuildingNo")
+                        .IsRequired()
+                        .HasMaxLength(15)
+                        .HasColumnType("character varying(15)");
+
+                    b.Property<string>("City")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("District")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(250)
+                        .HasColumnType("character varying(250)");
+
+                    b.Property<string>("Street")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("UserAddressId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("UserAddresses");
                 });
 
             modelBuilder.Entity("Shop.Core.Entities.UserCredential", b =>
@@ -239,6 +358,21 @@ namespace Shop.Infrastructure.Migrations
                     b.ToTable("UserCredentials");
                 });
 
+            modelBuilder.Entity("CategoryProduct", b =>
+                {
+                    b.HasOne("Shop.Core.Entities.Category", null)
+                        .WithMany()
+                        .HasForeignKey("CategoriesCategoryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Shop.Core.Entities.Product", null)
+                        .WithMany()
+                        .HasForeignKey("ProductsProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Shop.Core.Entities.Basket", b =>
                 {
                     b.HasOne("Shop.Core.Entities.User", "User")
@@ -259,7 +393,7 @@ namespace Shop.Infrastructure.Migrations
                         .IsRequired();
 
                     b.HasOne("Shop.Core.Entities.Product", "Product")
-                        .WithMany("BasketItems")
+                        .WithMany()
                         .HasForeignKey("ProductId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -269,16 +403,38 @@ namespace Shop.Infrastructure.Migrations
                     b.Navigation("Product");
                 });
 
+            modelBuilder.Entity("Shop.Core.Entities.Merchant", b =>
+                {
+                    b.HasOne("Shop.Core.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Shop.Core.Entities.Product", b =>
+                {
+                    b.HasOne("Shop.Core.Entities.Merchant", "Merchant")
+                        .WithMany("Products")
+                        .HasForeignKey("MerchantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Merchant");
+                });
+
             modelBuilder.Entity("Shop.Core.Entities.ProductCategory", b =>
                 {
                     b.HasOne("Shop.Core.Entities.Category", "Category")
-                        .WithMany("ProductCategories")
+                        .WithMany()
                         .HasForeignKey("CategoryId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("Shop.Core.Entities.Product", "Product")
-                        .WithMany("ProductCategories")
+                        .WithMany()
                         .HasForeignKey("ProductId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -299,6 +455,17 @@ namespace Shop.Infrastructure.Migrations
                     b.Navigation("Role");
                 });
 
+            modelBuilder.Entity("Shop.Core.Entities.UserAddress", b =>
+                {
+                    b.HasOne("Shop.Core.Entities.User", "User")
+                        .WithMany("UserAddresses")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Shop.Core.Entities.UserCredential", b =>
                 {
                     b.HasOne("Shop.Core.Entities.User", "User")
@@ -315,16 +482,9 @@ namespace Shop.Infrastructure.Migrations
                     b.Navigation("BasketItems");
                 });
 
-            modelBuilder.Entity("Shop.Core.Entities.Category", b =>
+            modelBuilder.Entity("Shop.Core.Entities.Merchant", b =>
                 {
-                    b.Navigation("ProductCategories");
-                });
-
-            modelBuilder.Entity("Shop.Core.Entities.Product", b =>
-                {
-                    b.Navigation("BasketItems");
-
-                    b.Navigation("ProductCategories");
+                    b.Navigation("Products");
                 });
 
             modelBuilder.Entity("Shop.Core.Entities.Role", b =>
@@ -334,6 +494,8 @@ namespace Shop.Infrastructure.Migrations
 
             modelBuilder.Entity("Shop.Core.Entities.User", b =>
                 {
+                    b.Navigation("UserAddresses");
+
                     b.Navigation("UserCredential")
                         .IsRequired();
                 });
