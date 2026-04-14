@@ -2,14 +2,15 @@
 using Shop.Core.Entities;
 using Shop.Core.Interfaces.IRepositories;
 using Shop.Infrastructure.Data;
-using Shop.Infrastructure.Repositories.Abstractions;
 
 namespace Shop.Infrastructure.Repositories
 {
-    public class UserRepository : BaseRepository<User>, IUserRepository
+    public class UserRepository : IUserRepository
     {
-        public UserRepository(StoreContext context) : base(context)
+        private readonly StoreContext _context;
+        public UserRepository(StoreContext context)
         {
+            _context = context;
         }
 
         public async Task<User?> GetByIdAsync(int id)
@@ -51,6 +52,16 @@ namespace Shop.Infrastructure.Repositories
             return await _context.Users
                                 .Include(u => u.UserCredential)
                        .FirstOrDefaultAsync(u => u.UserName == username);
+        }
+
+        public async Task AddAsync(User user)
+        {
+            await _context.Users.AddAsync(user);
+        }
+
+        public void Update(User user)
+        {
+            _context.Users.Update(user);
         }
     }
 }

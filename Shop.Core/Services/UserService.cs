@@ -2,6 +2,7 @@
 using Shop.Core.Dtos.User;
 using Shop.Core.Entities;
 using Shop.Core.Enums;
+using Shop.Core.Helpers;
 using Shop.Core.Interfaces;
 using Shop.Core.Interfaces.IRepositories;
 using Shop.Core.Interfaces.IServices;
@@ -18,6 +19,8 @@ namespace Shop.Core.Services
 
         public async Task<IReadOnlyList<UserDto>> GetAllUsersAsync(int page = 1,int pageSize = 20)
         {
+        (page,pageSize) = PaginationHelper.Verify(page, pageSize);
+
             var users = await _unitOfWork.Users.GetAllAsync(page, pageSize);
 
 
