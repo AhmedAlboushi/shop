@@ -21,6 +21,8 @@ namespace Shop.Core.Entities
 
         public UserCredential UserCredential { get; set; }
 
+        public Basket Basket { get; set; }
+
         public ICollection<UserAddress> UserAddresses { get; set; }
     }
 }

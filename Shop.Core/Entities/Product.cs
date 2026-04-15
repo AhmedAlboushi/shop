@@ -15,8 +15,8 @@ namespace Shop.Core.Entities
 
         public bool IsDeleted { get; set; }
         public Merchant Merchant { get; set; }
-        public ICollection<Category> Categories { get; set; }
-
+        public ICollection<ProductCategory> ProductCategories { get; set; }
+ 
 
     }
 }

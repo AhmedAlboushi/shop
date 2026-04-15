@@ -20,7 +20,7 @@ namespace Shop.Infrastructure.Data
 
         public DbSet<Merchant> Merchants { get; set; }
         public DbSet<UserAddress> UserAddresses { get; set; }
-        
+
 
 
 
@@ -30,47 +30,58 @@ namespace Shop.Infrastructure.Data
 
             modelBuilder.Entity<User>(entity =>
             {
-                entity.HasIndex(u => u.UserName)
-                .IsUnique();
-                entity.Property(u => u.UserName)
-                .HasMaxLength(20);
+                entity.HasIndex(u => u.UserName).IsUnique();
+                entity.Property(u => u.UserName).HasMaxLength(20);
 
-                entity.Property(u => u.CreatedAt).
-                HasDefaultValueSql("NOW()");
+                entity.Property(u => u.CreatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
 
-                entity.HasIndex(u => u.Email)
-                .IsUnique();
-                entity.Property(u => u.Email)
-                .HasMaxLength(255);
+                entity.HasIndex(u => u.Email).IsUnique();
+                entity.Property(u => u.Email).HasMaxLength(255);
 
-                entity.Property(u => u.PasswordHash)
-                .HasMaxLength(255);
+                entity.Property(u => u.PasswordHash).HasMaxLength(255);
 
-                entity.Property(u => u.Phone)
-                .HasMaxLength(15);
+                entity.HasIndex(u => u.Email).IsUnique();
+                entity.Property(u => u.Phone).HasMaxLength(15);
+
+                entity.HasOne(u => u.Role)
+                .WithMany(r => r.Users)
+                .HasForeignKey(u => u.RoleId);
             });
+
             modelBuilder.Entity<Role>(entity =>
             {
                 entity.HasData(
-                                  new Role { RoleId = 1, RoleName = "Admin" },
-                                  new Role { RoleId = 2, RoleName = "Merchant" },
-                                  new Role { RoleId = 3, RoleName = "Customer" }
+                    new Role { RoleId = 1, RoleName = "Admin" },
+                    new Role { RoleId = 2, RoleName = "Merchant" },
+                    new Role { RoleId = 3, RoleName = "Customer" }
+                );
 
-                              );
+         
+            });
 
+            modelBuilder.Entity<UserCredential>(entity =>
+            {
+                entity.HasOne(uc => uc.User)
+                      .WithOne(u => u.UserCredential)
+                      .HasForeignKey<UserCredential>(uc => uc.UserId);
             });
 
             modelBuilder.Entity<Basket>(entity =>
             {
-                entity.HasIndex(b => b.UserId)
-                .IsUnique();
+                entity.HasOne(b => b.User)
+                      .WithOne(u => u.Basket)
+                      .HasForeignKey<Basket>(b => b.UserId);
             });
 
-
-            modelBuilder.Entity<UserCredential>(entity =>
+            modelBuilder.Entity<BasketItem>(entity =>
             {
-                entity.HasIndex(u => u.UserId)
-                .IsUnique();
+                entity.HasOne(bi => bi.Basket)
+                      .WithMany(b => b.BasketItems)
+                      .HasForeignKey(bi => bi.BasketId);
+
+                entity.HasOne(bi => bi.Product)
+                      .WithMany()
+                      .HasForeignKey(bi => bi.ProductId);
             });
 
             modelBuilder.Entity<Product>(entity =>
@@ -80,32 +91,32 @@ namespace Shop.Infrastructure.Data
 
             modelBuilder.Entity<Category>(entity =>
             {
-                entity.HasIndex(c => c.CategoryName)
-                .IsUnique();
+                entity.HasIndex(c => c.CategoryName).IsUnique();
+                entity.Property(c => c.CategoryName).HasMaxLength(50).IsRequired();
             });
 
             modelBuilder.Entity<ProductCategory>(entity =>
             {
-                entity.HasIndex(c => c.ProductId);
+                entity.HasIndex(pc => new { pc.ProductId, pc.CategoryId })
+                 .IsUnique();
 
-                entity.HasIndex(c => c.CategoryId);
+                entity.HasOne(pc => pc.Product)
+                      .WithMany(p => p.ProductCategories)
+                      .HasForeignKey(pc => pc.ProductId);
 
-                entity.HasIndex(c => new { c.ProductId, c.CategoryId }).IsUnique();
-
-
-            });
-
-            modelBuilder.Entity<BasketItem>(entity =>
-            {
-                entity.HasIndex(b => b.BasketId);
+                entity.HasOne(pc => pc.Category)
+                      .WithMany(c => c.ProductCategories)
+                      .HasForeignKey(pc => pc.CategoryId);
             });
 
             modelBuilder.Entity<Merchant>(entity =>
             {
-                entity.Property(m => m.CompanyName).
-                HasMaxLength(50);
-                entity.Property(m => m.Description)
-                .HasMaxLength(500);
+                entity.Property(m => m.CompanyName).HasMaxLength(50);
+                entity.Property(m => m.Description).HasMaxLength(500);
+
+                entity.HasOne(m => m.User)
+                      .WithOne()
+                      .HasForeignKey<Merchant>(m => m.UserId);
             });
 
             modelBuilder.Entity<UserAddress>(entity =>
@@ -116,6 +127,10 @@ namespace Shop.Infrastructure.Data
                 entity.Property(x => x.BuildingNo).HasMaxLength(15);
                 entity.Property(x => x.ApartmentNo).HasMaxLength(15);
                 entity.Property(x => x.Notes).HasMaxLength(250);
+
+                entity.HasOne(ua => ua.User)
+                      .WithMany(u => u.UserAddresses)
+                      .HasForeignKey(ua => ua.UserId);
             });
         }
     }

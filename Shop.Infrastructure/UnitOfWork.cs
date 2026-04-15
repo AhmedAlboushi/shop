@@ -8,11 +8,14 @@ public class UnitOfWork : IUnitOfWork
 {
     private readonly StoreContext _context;
     public IUserRepository Users { get; }
+    public IMerchantRepository Merchants { get; }
 
-    public UnitOfWork(StoreContext context, IUserRepository users)
+
+    public UnitOfWork(StoreContext context, IUserRepository users, IMerchantRepository merchants)
     {
         _context = context;
         Users = users;
+        Merchants = merchants;
     }
 
     public async Task<int> CompleteAsync()

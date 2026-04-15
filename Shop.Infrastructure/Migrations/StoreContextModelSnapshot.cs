@@ -22,21 +22,6 @@ namespace Shop.Infrastructure.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("CategoryProduct", b =>
-                {
-                    b.Property<int>("CategoriesCategoryId")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("ProductsProductId")
-                        .HasColumnType("integer");
-
-                    b.HasKey("CategoriesCategoryId", "ProductsProductId");
-
-                    b.HasIndex("ProductsProductId");
-
-                    b.ToTable("CategoryProduct");
-                });
-
             modelBuilder.Entity("Shop.Core.Entities.Basket", b =>
                 {
                     b.Property<int>("BasketId")
@@ -95,7 +80,8 @@ namespace Shop.Infrastructure.Migrations
 
                     b.Property<string>("CategoryName")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
@@ -133,7 +119,8 @@ namespace Shop.Infrastructure.Migrations
 
                     b.HasKey("MerchantId");
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("UserId")
+                        .IsUnique();
 
                     b.ToTable("Merchants");
                 });
@@ -189,8 +176,6 @@ namespace Shop.Infrastructure.Migrations
 
                     b.HasIndex("CategoryId");
 
-                    b.HasIndex("ProductId");
-
                     b.HasIndex("ProductId", "CategoryId")
                         .IsUnique();
 
@@ -242,7 +227,7 @@ namespace Shop.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone")
-                        .HasDefaultValueSql("NOW()");
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
 
                     b.Property<string>("Email")
                         .IsRequired()
@@ -358,26 +343,11 @@ namespace Shop.Infrastructure.Migrations
                     b.ToTable("UserCredentials");
                 });
 
-            modelBuilder.Entity("CategoryProduct", b =>
-                {
-                    b.HasOne("Shop.Core.Entities.Category", null)
-                        .WithMany()
-                        .HasForeignKey("CategoriesCategoryId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("Shop.Core.Entities.Product", null)
-                        .WithMany()
-                        .HasForeignKey("ProductsProductId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
-
             modelBuilder.Entity("Shop.Core.Entities.Basket", b =>
                 {
                     b.HasOne("Shop.Core.Entities.User", "User")
-                        .WithMany()
-                        .HasForeignKey("UserId")
+                        .WithOne("Basket")
+                        .HasForeignKey("Shop.Core.Entities.Basket", "UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -406,8 +376,8 @@ namespace Shop.Infrastructure.Migrations
             modelBuilder.Entity("Shop.Core.Entities.Merchant", b =>
                 {
                     b.HasOne("Shop.Core.Entities.User", "User")
-                        .WithMany()
-                        .HasForeignKey("UserId")
+                        .WithOne()
+                        .HasForeignKey("Shop.Core.Entities.Merchant", "UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -428,13 +398,13 @@ namespace Shop.Infrastructure.Migrations
             modelBuilder.Entity("Shop.Core.Entities.ProductCategory", b =>
                 {
                     b.HasOne("Shop.Core.Entities.Category", "Category")
-                        .WithMany()
+                        .WithMany("ProductCategories")
                         .HasForeignKey("CategoryId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("Shop.Core.Entities.Product", "Product")
-                        .WithMany()
+                        .WithMany("ProductCategories")
                         .HasForeignKey("ProductId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -482,9 +452,19 @@ namespace Shop.Infrastructure.Migrations
                     b.Navigation("BasketItems");
                 });
 
+            modelBuilder.Entity("Shop.Core.Entities.Category", b =>
+                {
+                    b.Navigation("ProductCategories");
+                });
+
             modelBuilder.Entity("Shop.Core.Entities.Merchant", b =>
                 {
                     b.Navigation("Products");
+                });
+
+            modelBuilder.Entity("Shop.Core.Entities.Product", b =>
+                {
+                    b.Navigation("ProductCategories");
                 });
 
             modelBuilder.Entity("Shop.Core.Entities.Role", b =>
@@ -494,6 +474,9 @@ namespace Shop.Infrastructure.Migrations
 
             modelBuilder.Entity("Shop.Core.Entities.User", b =>
                 {
+                    b.Navigation("Basket")
+                        .IsRequired();
+
                     b.Navigation("UserAddresses");
 
                     b.Navigation("UserCredential")

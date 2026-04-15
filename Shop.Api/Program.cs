@@ -5,6 +5,7 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Scalar.AspNetCore;
 using Shop.Api.Middlewares;
+using Shop.Core.Entities;
 using Shop.Core.Interfaces;
 using Shop.Core.Interfaces.IRepositories;
 using Shop.Core.Interfaces.IServices;
@@ -24,6 +25,9 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddScoped<IUserRepository,UserRepository>();
 builder.Services.AddScoped<IUserService, UserService>();
+
+builder.Services.AddScoped<IMerchantRepository, MerchantRepository>();
+
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 
 
