@@ -6,7 +6,7 @@ namespace Shop.Core.Entities
 
         public int ProductId { get; set; }
 
-        public int MerchantId { get; set; }
+        public int CompanyId { get; set; }
         public string ProductName { get; set; }
 
         public decimal Price { get; set; }
@@ -14,7 +14,7 @@ namespace Shop.Core.Entities
         public bool IsActive { get; set; }  
 
         public bool IsDeleted { get; set; }
-        public Merchant Merchant { get; set; }
+        public Company Company { get; set; }
         public ICollection<ProductCategory> ProductCategories { get; set; }
  
 

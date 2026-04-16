@@ -21,7 +21,7 @@ namespace Shop.Infrastructure.Data
         public DbSet<Merchant> Merchants { get; set; }
         public DbSet<UserAddress> UserAddresses { get; set; }
 
-
+        public DbSet<Company> Companies { get; set; }
 
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -40,7 +40,6 @@ namespace Shop.Infrastructure.Data
 
                 entity.Property(u => u.PasswordHash).HasMaxLength(255);
 
-                entity.HasIndex(u => u.Email).IsUnique();
                 entity.Property(u => u.Phone).HasMaxLength(15);
 
                 entity.HasOne(u => u.Role)
@@ -111,8 +110,7 @@ namespace Shop.Infrastructure.Data
 
             modelBuilder.Entity<Merchant>(entity =>
             {
-                entity.Property(m => m.CompanyName).HasMaxLength(50);
-                entity.Property(m => m.Description).HasMaxLength(500);
+              
 
                 entity.HasOne(m => m.User)
                       .WithOne()
@@ -131,6 +129,27 @@ namespace Shop.Infrastructure.Data
                 entity.HasOne(ua => ua.User)
                       .WithMany(u => u.UserAddresses)
                       .HasForeignKey(ua => ua.UserId);
+            });
+
+            modelBuilder.Entity<Company>(entity =>
+            {
+                entity.Property(c => c.CompanyName)
+                      .HasMaxLength(50)
+                      .IsRequired();
+
+                entity.Property(c => c.Description)
+                      .HasMaxLength(500);
+
+                entity.HasIndex(c => c.CompanyName)
+                      .IsUnique();
+
+                entity.HasOne(c => c.Merchant)
+                      .WithOne(m => m.Company)
+                      .HasForeignKey<Company>(c => c.MerchantId);
+
+                entity.HasMany(c => c.Products)
+                      .WithOne(p => p.Company)
+                      .HasForeignKey(p => p.CompanyId);
             });
         }
     }
