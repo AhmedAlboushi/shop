@@ -6,16 +6,22 @@ namespace Shop.Infrastructure;
 
 public class UnitOfWork : IUnitOfWork
 {
-    private readonly StoreContext _context;
+    private readonly ShopContext _context;
     public IUserRepository Users { get; }
     public IMerchantRepository Merchants { get; }
+    public ICompanyRepository Companies { get; }
 
 
-    public UnitOfWork(StoreContext context, IUserRepository users, IMerchantRepository merchants)
+
+    public UnitOfWork(ShopContext context,
+        IUserRepository users,
+        IMerchantRepository merchants,
+        ICompanyRepository companies)
     {
         _context = context;
         Users = users;
         Merchants = merchants;
+        Companies = companies;
     }
 
     public async Task<int> CompleteAsync()

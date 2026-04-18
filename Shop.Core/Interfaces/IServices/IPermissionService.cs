@@ -8,5 +8,8 @@ namespace Shop.Core.Interfaces.IServices
 
         public void UserAuthorization(int userId, User user);
 
+        public Task CompanyAuthorizationAsync(int userId, Company company);
+
+
     }
 }

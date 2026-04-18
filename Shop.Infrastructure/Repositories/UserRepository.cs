@@ -7,8 +7,8 @@ namespace Shop.Infrastructure.Repositories
 {
     public class UserRepository : IUserRepository
     {
-        private readonly StoreContext _context;
-        public UserRepository(StoreContext context)
+        private readonly ShopContext _context;
+        public UserRepository(ShopContext context)
         {
             _context = context;
         }

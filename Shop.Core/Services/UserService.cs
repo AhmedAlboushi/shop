@@ -104,7 +104,7 @@ namespace Shop.Core.Services
             };
         }
 
-        public async Task UpdateUserAsync(int userId,UpdateUserDto userDto)
+        public async Task UpdateUserAsync(int requestUserId, int userId,UpdateUserDto userDto)
         {
             var user = await _unitOfWork.Users.GetByIdAsync(userId);
 

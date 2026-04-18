@@ -24,7 +24,7 @@ namespace Shop.Api.Controllers
 
         [Authorize]
         [HttpGet]
-        public async Task<ActionResult<ICollection<UserDto>>> GetAllUsers([FromQuery] int page = 1, [FromQuery] int pageSize=20)
+        public async Task<ActionResult<ICollection<UserDto>>> GetAll([FromQuery] int page = 1, [FromQuery] int pageSize=20)
         {
             var usersDto = await _userService.GetAllUsersAsync(page,pageSize);
 

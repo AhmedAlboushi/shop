@@ -7,10 +7,10 @@ namespace Shop.Api.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class AuthController : ControllerBase
+    public class AuthenticationController : ControllerBase
     {
         private readonly IAuthenticationService _authService;
-        public AuthController(IAuthenticationService authService)
+        public AuthenticationController(IAuthenticationService authService)
         {
             _authService = authService;
         }

@@ -14,6 +14,20 @@ namespace Shop.Core.Services
         {
             _unitOfWork = unitOfWork;
         }
+
+        public async Task CompanyAuthorizationAsync(int userId, Company company)
+        {
+
+            var merchant = await _unitOfWork.Merchants.GetByIdAsync(company.MerchantId);
+
+
+            bool isOwner = userId == merchant.UserId;
+            bool isAdmin = merchant.User.RoleId == (short)UserRole.Admin;
+
+            if (!isOwner && !isAdmin)
+                throw new UnauthorizedAccessException();
+        }
+
         public async Task MerchantAuthorizationAsync(int userId,Merchant merchant)
         {
          
@@ -39,7 +53,6 @@ namespace Shop.Core.Services
             if (!isOwner && !isAdmin)
                 throw new UnauthorizedAccessException();
 
-            return Task.CompletedTask;
         }
     }
 }

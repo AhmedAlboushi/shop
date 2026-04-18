@@ -13,7 +13,9 @@ namespace Shop.Core.Interfaces.IRepositories
         Task<Merchant?> GetByEmailAsync(string email);
         Task<Merchant?> GetByCompanyNameAsync(string companyName);
 
-        Task<bool> DoesCompanyNameExist(string companyName);
+        Task<bool> MerchantExistsForUser(int userId);
+
+
 
     }
 }
