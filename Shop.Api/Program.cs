@@ -5,7 +5,6 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Scalar.AspNetCore;
 using Shop.Api.Middlewares;
-using Shop.Core.Entities;
 using Shop.Core.Interfaces;
 using Shop.Core.Interfaces.IRepositories;
 using Shop.Core.Interfaces.IServices;
@@ -27,12 +26,17 @@ builder.Services.AddScoped<IUserRepository,UserRepository>();
 builder.Services.AddScoped<IUserService, UserService>();
 
 builder.Services.AddScoped<IMerchantRepository, MerchantRepository>();
+builder.Services.AddScoped<IMerchantService, MerchantService>();
+
+builder.Services.AddScoped<ICompanyRepository, CompanyRepository>();
+builder.Services.AddScoped<ICompanyService, CompanyService>();
 
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 
 
-builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IAuthenticationService, AuthenticationService>();
 
+builder.Services.AddScoped<IPermissionService, PermissionService>();
 
 builder.Services.AddControllers();
 
@@ -96,7 +100,7 @@ builder.Services.AddOpenApi(options =>
     });
 });
 
-builder.Services.AddDbContext<StoreContext>(options =>
+builder.Services.AddDbContext<ShopContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("StoreApiDb")));
 
 
