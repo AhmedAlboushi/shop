@@ -12,9 +12,11 @@ namespace Shop.Core.Services
     public class UserService : IUserService
     {
         private readonly IUnitOfWork _unitOfWork;
-        public UserService(IUnitOfWork unitOfWork)
+        private readonly IPermissionService _permissionService;
+        public UserService(IUnitOfWork unitOfWork, IPermissionService permissionService)
         {
             _unitOfWork = unitOfWork;
+            _permissionService = permissionService;
         }
 
         public async Task<IReadOnlyList<UserDto>> GetAllUsersAsync(int page = 1,int pageSize = 20)
@@ -30,16 +32,20 @@ namespace Shop.Core.Services
                 UserName = user.UserName,
                 CreatedAt = DateTime.UtcNow,
                 Email = user.Email,
-                IsActive = true,
+                Phone = user.Phone,
+                IsActive = user.IsActive,
                 RoleName = ((UserRole)user.RoleId).ToString(),
             }).ToList();
         }
 
-        public async Task<UserDto?> GetUserByEmailAsync(string email)
+        public async Task<UserDto?> GetUserByEmailAsync(int userId ,string email)
         {
            var user = await _unitOfWork.Users.GetByEmailAsync(email);
 
-            if (user == null) throw new KeyNotFoundException("User doesn't exist");
+            if (user == null)
+                throw new KeyNotFoundException("User doesn't exist");
+
+            _permissionService.UserAuthorization(userId, user);
 
 
             return new UserDto()
@@ -47,53 +53,69 @@ namespace Shop.Core.Services
                 UserId = user.UserId,
                 UserName= user.UserName,
                 CreatedAt= DateTime.UtcNow,
-                IsActive= true,
+                IsActive= user.IsActive,
+                Phone = user.Phone,
                 Email = user.Email,
                 RoleName = ((UserRole)user.RoleId).ToString(),
             };
         }
 
-        public async Task<UserDto?> GetUserByIdAsync(int userId)
+        public async Task<UserDto?> GetUserByIdAsync(int requestUserId, int userId)
         {
             var user = await _unitOfWork.Users.GetByIdAsync(userId);
 
-            if (user == null) throw new KeyNotFoundException("User doesn't exist");
+            if (user == null)
+                throw new KeyNotFoundException("User doesn't exist");
+
+            _permissionService.UserAuthorization(requestUserId, user);
 
             return new UserDto()
             {
                 UserId = user.UserId,
                 UserName = user.UserName,
                 CreatedAt = DateTime.UtcNow,
-                IsActive = true,
+                Phone = user.Phone,
+                IsActive = user.IsActive,
                 Email = user.Email,
                 RoleName = ((UserRole)user.RoleId).ToString(),
             };
         }
 
-        public async Task<UserDto?> GetUserByUsernameAsync(string username)
+        public async Task<UserDto?> GetUserByUsernameAsync(int userId, string username)
         {
 
             var user = await _unitOfWork.Users.GetByUsernameAsync(username);
 
-            if (user == null) throw new KeyNotFoundException("User doesn't exist");
+            if (user == null)
+                throw new KeyNotFoundException("User doesn't exist");
+
+            _permissionService.UserAuthorization(userId, user);
+
 
             return new UserDto()
             {
                 UserId = user.UserId,
                 UserName = user.UserName,
                 CreatedAt = DateTime.UtcNow,
-                IsActive = true,
+                Phone= user.Phone,
+                IsActive = user.IsActive,
                 Email = user.Email,
                 RoleName = ((UserRole)user.RoleId).ToString(),
             };
         }
 
-        public async Task<UserDto> UpdateUserAsync(int userId,UpdateUserDto userDto)
+        public async Task UpdateUserAsync(int userId,UpdateUserDto userDto)
         {
             var user = await _unitOfWork.Users.GetByIdAsync(userId);
 
-            if (user == null) throw new KeyNotFoundException("User doesn't exist");
-            if (await _unitOfWork.Users.DoesUserNameExist(userDto.UserName)) throw new InvalidOperationException("Username already exists");
+            if (user == null)
+                throw new KeyNotFoundException("User doesn't exist");
+
+            _permissionService.UserAuthorization(userId, user);
+
+
+            if (await _unitOfWork.Users.DoesUserNameExist(userDto.UserName))
+                throw new InvalidOperationException("Username already exists");
 
 
 
@@ -104,12 +126,7 @@ namespace Shop.Core.Services
 
            await _unitOfWork.CompleteAsync();
 
-            return new UserDto
-            {
-                UserId = user.UserId,
-                UserName = user.UserName,
-                Email = user.Email
-            };
+         
 
         }
     }

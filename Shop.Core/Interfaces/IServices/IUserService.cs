@@ -6,12 +6,11 @@ namespace Shop.Core.Interfaces.IServices
 {
     public interface IUserService
     {
-
-        Task<UserDto?> GetUserByIdAsync(int userId);
+        Task<UserDto?> GetUserByIdAsync(int requestUserId,int userId);
         Task<IReadOnlyList<UserDto>> GetAllUsersAsync(int page=1,int pageSize = 20);
-        Task<UserDto> UpdateUserAsync(int userId,UpdateUserDto userDto);
-        Task<UserDto?> GetUserByEmailAsync(string email);
-        Task<UserDto?> GetUserByUsernameAsync(string username);
+        Task UpdateUserAsync(int requestUserId,int userId,UpdateUserDto userDto);
+        Task<UserDto?> GetUserByEmailAsync(int userId,string email);
+        Task<UserDto?> GetUserByUsernameAsync(int userId,string username);
 
     }
 }
