@@ -11,7 +11,7 @@ using Shop.Infrastructure.Data;
 
 namespace Shop.Infrastructure.Migrations
 {
-    [DbContext(typeof(StoreContext))]
+    [DbContext(typeof(ShopContext))]
     [Migration("20260410070214_InitialCreate")]
     partial class InitialCreate
     {

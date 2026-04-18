@@ -10,7 +10,7 @@ using Shop.Infrastructure.Data;
 
 namespace Shop.Infrastructure.Migrations
 {
-    [DbContext(typeof(StoreContext))]
+    [DbContext(typeof(ShopContext))]
     partial class StoreContextModelSnapshot : ModelSnapshot
     {
         protected override void BuildModel(ModelBuilder modelBuilder)
@@ -94,13 +94,13 @@ namespace Shop.Infrastructure.Migrations
                     b.ToTable("Categories");
                 });
 
-            modelBuilder.Entity("Shop.Core.Entities.Merchant", b =>
+            modelBuilder.Entity("Shop.Core.Entities.Company", b =>
                 {
-                    b.Property<int>("MerchantId")
+                    b.Property<int>("CompanyId")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("integer");
 
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("MerchantId"));
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("CompanyId"));
 
                     b.Property<string>("CompanyName")
                         .IsRequired()
@@ -113,6 +113,28 @@ namespace Shop.Infrastructure.Migrations
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
+
+                    b.Property<int>("MerchantId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("CompanyId");
+
+                    b.HasIndex("CompanyName")
+                        .IsUnique();
+
+                    b.HasIndex("MerchantId")
+                        .IsUnique();
+
+                    b.ToTable("Companies");
+                });
+
+            modelBuilder.Entity("Shop.Core.Entities.Merchant", b =>
+                {
+                    b.Property<int>("MerchantId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("MerchantId"));
 
                     b.Property<int>("UserId")
                         .HasColumnType("integer");
@@ -133,14 +155,14 @@ namespace Shop.Infrastructure.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ProductId"));
 
+                    b.Property<int>("CompanyId")
+                        .HasColumnType("integer");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("boolean");
-
-                    b.Property<int>("MerchantId")
-                        .HasColumnType("integer");
 
                     b.Property<decimal>("Price")
                         .HasColumnType("numeric");
@@ -151,7 +173,7 @@ namespace Shop.Infrastructure.Migrations
 
                     b.HasKey("ProductId");
 
-                    b.HasIndex("MerchantId");
+                    b.HasIndex("CompanyId");
 
                     b.HasIndex("ProductName");
 
@@ -373,6 +395,17 @@ namespace Shop.Infrastructure.Migrations
                     b.Navigation("Product");
                 });
 
+            modelBuilder.Entity("Shop.Core.Entities.Company", b =>
+                {
+                    b.HasOne("Shop.Core.Entities.Merchant", "Merchant")
+                        .WithOne("Company")
+                        .HasForeignKey("Shop.Core.Entities.Company", "MerchantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Merchant");
+                });
+
             modelBuilder.Entity("Shop.Core.Entities.Merchant", b =>
                 {
                     b.HasOne("Shop.Core.Entities.User", "User")
@@ -386,13 +419,13 @@ namespace Shop.Infrastructure.Migrations
 
             modelBuilder.Entity("Shop.Core.Entities.Product", b =>
                 {
-                    b.HasOne("Shop.Core.Entities.Merchant", "Merchant")
+                    b.HasOne("Shop.Core.Entities.Company", "Company")
                         .WithMany("Products")
-                        .HasForeignKey("MerchantId")
+                        .HasForeignKey("CompanyId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Merchant");
+                    b.Navigation("Company");
                 });
 
             modelBuilder.Entity("Shop.Core.Entities.ProductCategory", b =>
@@ -457,9 +490,15 @@ namespace Shop.Infrastructure.Migrations
                     b.Navigation("ProductCategories");
                 });
 
-            modelBuilder.Entity("Shop.Core.Entities.Merchant", b =>
+            modelBuilder.Entity("Shop.Core.Entities.Company", b =>
                 {
                     b.Navigation("Products");
+                });
+
+            modelBuilder.Entity("Shop.Core.Entities.Merchant", b =>
+                {
+                    b.Navigation("Company")
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Shop.Core.Entities.Product", b =>

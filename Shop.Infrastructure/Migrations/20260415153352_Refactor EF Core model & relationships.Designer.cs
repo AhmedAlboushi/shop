@@ -11,7 +11,7 @@ using Shop.Infrastructure.Data;
 
 namespace Shop.Infrastructure.Migrations
 {
-    [DbContext(typeof(StoreContext))]
+    [DbContext(typeof(ShopContext))]
     [Migration("20260415153352_Refactor EF Core model & relationships")]
     partial class RefactorEFCoremodelrelationships
     {
