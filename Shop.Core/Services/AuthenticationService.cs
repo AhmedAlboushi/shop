@@ -148,10 +148,10 @@ namespace Shop.Core.Services
 
         public async Task<RegisterResponseDto> RegisterAsync(RegisterRequestDto request)
         {
-            if (await _unitOfWork.Users.DoesUserNameExist(request.UserName))
+            if (await _unitOfWork.Users.DoesUserNameExistAsync(request.UserName))
                 throw new InvalidOperationException("Username already exists");
 
-            if (await _unitOfWork.Users.DoesUserEmailExist(request.Email))
+            if (await _unitOfWork.Users.DoesUserEmailExistAsync(request.Email))
                 throw new InvalidOperationException("Email already exists");
 
             var user = new User()

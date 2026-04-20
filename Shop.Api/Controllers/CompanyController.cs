@@ -22,7 +22,7 @@ namespace Shop.Api.Controllers
 
         [Authorize]
         [HttpGet]
-        public async Task<ActionResult<IReadOnlyList<CompanyDto>>> GetAll([FromQuery] int page,[FromQuery] int pageSize)
+        public async Task<ActionResult<IReadOnlyList<CompanyDto>>> GetAll([FromQuery] int page = 1,[FromQuery] int pageSize = 20)
         {
             var companyDtos = await _companyService.GetAllAsync(page, pageSize);
 

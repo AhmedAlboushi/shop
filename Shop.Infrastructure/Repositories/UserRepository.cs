@@ -19,15 +19,17 @@ namespace Shop.Infrastructure.Repositories
                 .Include(u => u.UserCredential)
                 .FirstOrDefaultAsync(u => u.UserId == id);
         }
-        public async Task<bool> DoesUserEmailExist(string email)
+        public async Task<bool> DoesUserEmailExistAsync(string email)
         {
-            return await _context.Users.AnyAsync(u => u.Email == email);
+            return await _context.Users
+                .AnyAsync(u => u.Email == email);
 
         }
 
-        public async Task<bool> DoesUserNameExist(string username)
+        public async Task<bool> DoesUserNameExistAsync(string username)
         {
-            return await _context.Users.AnyAsync(u => u.UserName == username);
+            return await _context.Users
+                .AnyAsync(u => u.UserName == username);
         }
 
         public async Task<IReadOnlyList<User>> GetAllAsync(int page,int pageSize)
@@ -56,12 +58,20 @@ namespace Shop.Infrastructure.Repositories
 
         public async Task AddAsync(User user)
         {
-            await _context.Users.AddAsync(user);
+            await _context.Users
+                .AddAsync(user);
         }
 
         public void Update(User user)
         {
-            _context.Users.Update(user);
+            _context.Users
+                .Update(user);
+        }
+
+        public async Task<bool> DoesUserExistByIdAsync(int userId)
+        {
+            return await _context.Users
+                .AnyAsync(u=>u.UserId == userId);
         }
     }
 }

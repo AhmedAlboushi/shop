@@ -11,17 +11,23 @@ public class UnitOfWork : IUnitOfWork
     public IMerchantRepository Merchants { get; }
     public ICompanyRepository Companies { get; }
 
+    public IMerchantApplicationRepository MerchantApplications { get; }
 
+    public ICompanyTypeRepository CompanyTypes { get; } 
 
     public UnitOfWork(ShopContext context,
         IUserRepository users,
         IMerchantRepository merchants,
-        ICompanyRepository companies)
+        ICompanyRepository companies,
+        IMerchantApplicationRepository merchantApplications,
+        ICompanyTypeRepository companyTypes)
     {
         _context = context;
         Users = users;
         Merchants = merchants;
         Companies = companies;
+        MerchantApplications = merchantApplications;
+        CompanyTypes = companyTypes;
     }
 
     public async Task<int> CompleteAsync()

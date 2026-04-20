@@ -3,6 +3,7 @@ using Shop.Core.Entities;
 using Shop.Core.Enums;
 using Shop.Core.Interfaces;
 using Shop.Core.Interfaces.IServices;
+using System.Threading.Tasks;
 
 namespace Shop.Core.Services
 {
@@ -15,43 +16,57 @@ namespace Shop.Core.Services
             _unitOfWork = unitOfWork;
         }
 
-        public async Task CompanyAuthorizationAsync(int userId, Company company)
+        public async Task CompanyAuthorizationAsync(int requestUserId, Company company)
         {
 
             var merchant = await _unitOfWork.Merchants.GetByIdAsync(company.MerchantId);
 
 
-            bool isOwner = userId == merchant.UserId;
+            bool isOwner = requestUserId == merchant.UserId;
             bool isAdmin = merchant.User.RoleId == (short)UserRole.Admin;
 
             if (!isOwner && !isAdmin)
                 throw new UnauthorizedAccessException();
         }
 
-        public async Task MerchantAuthorizationAsync(int userId,Merchant merchant)
+        public void MerchantAuthorizationAsync(int requestUserId, Merchant merchant)
         {
-         
 
-            // User cannot be null due to getting the userId from the jwt token
-            var user = await _unitOfWork.Users.GetByIdAsync(userId);
 
-            bool isOwner = userId == merchant.UserId;
-            bool isAdmin = user.RoleId == (short)UserRole.Admin;
+            bool isOwner = requestUserId == merchant.UserId;
+            bool isAdmin = merchant.User.RoleId == (short)UserRole.Admin;
 
             if (!isOwner && !isAdmin)
                 throw new UnauthorizedAccessException();
-        
+
         }
 
-        public void UserAuthorization(int userId, User user)
+        public void UserAuthorization(int requestUserId, User user)
         {
 
 
-            bool isOwner = userId == user.UserId;
+            bool isOwner = requestUserId == user.UserId;
             bool isAdmin = user.RoleId == (short)UserRole.Admin;
 
             if (!isOwner && !isAdmin)
                 throw new UnauthorizedAccessException();
+
+        }
+
+        public async Task MerchantApplicationAuthorizationAsync(int requestUserId,MerchantApplication merchantApplication)
+        {
+            bool isOwner = requestUserId == merchantApplication.UserId;
+
+            if (isOwner)
+                return;
+
+            var user = await _unitOfWork.Users.GetByIdAsync(requestUserId);
+
+            bool isAdmin = user.RoleId == (short)UserRole.Admin;
+
+            if(!isAdmin)
+                throw new UnauthorizedAccessException();
+
 
         }
     }

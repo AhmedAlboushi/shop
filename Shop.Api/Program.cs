@@ -31,12 +31,20 @@ builder.Services.AddScoped<IMerchantService, MerchantService>();
 builder.Services.AddScoped<ICompanyRepository, CompanyRepository>();
 builder.Services.AddScoped<ICompanyService, CompanyService>();
 
+builder.Services.AddScoped<IMerchantApplicationRepository, MerchantApplicationRepository>();
+builder.Services.AddScoped<IMerchantApplicationService, MerchantApplicationService>();
+
+builder.Services.AddScoped<ICompanyTypeRepository, CompanyTypeRepository>();
+builder.Services.AddScoped<ICompanyTypeService, CompanyTypeService>();
+
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 
 
 builder.Services.AddScoped<IAuthenticationService, AuthenticationService>();
 
 builder.Services.AddScoped<IPermissionService, PermissionService>();
+
+builder.Services.AddMemoryCache();
 
 builder.Services.AddControllers();
 
@@ -91,9 +99,21 @@ builder.Services.AddOpenApi(options =>
 
             // Add the lock icon to this specific endpoint
             operation.Security.Add(new OpenApiSecurityRequirement
+        {
+            { schemeReference, new List<string>() }
+        });
+
+            // Extract role information from [Authorize(Roles = "...")]
+            var roles = endpointMetadata
+                .OfType<AuthorizeAttribute>()
+                .Select(a => a.Roles)
+                .Where(r => !string.IsNullOrEmpty(r));
+
+            // If roles exist, display them in Scalar documentation
+            if (roles.Any())
             {
-                { schemeReference, new List<string>() }
-            });
+                operation.Description += $"\n\n Roles: {string.Join(", ", roles)}";
+            }
         }
 
         return Task.CompletedTask;

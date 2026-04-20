@@ -11,9 +11,10 @@ namespace Shop.Core.Interfaces.IRepositories
         Task<User?> GetByEmailAsync(string email);
         Task<User?> GetByUsernameAsync(string username);
 
-        Task<bool> DoesUserNameExist(string username);
+        Task<bool> DoesUserExistByIdAsync(int userId);
+        Task<bool> DoesUserNameExistAsync(string username);
 
-        Task<bool> DoesUserEmailExist(string email);
+        Task<bool> DoesUserEmailExistAsync(string email);
 
     }
 }

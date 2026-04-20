@@ -114,7 +114,7 @@ namespace Shop.Core.Services
             _permissionService.UserAuthorization(userId, user);
 
 
-            if (await _unitOfWork.Users.DoesUserNameExist(userDto.UserName))
+            if (await _unitOfWork.Users.DoesUserNameExistAsync(userDto.UserName))
                 throw new InvalidOperationException("Username already exists");
 
 

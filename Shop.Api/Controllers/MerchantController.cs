@@ -36,7 +36,7 @@ namespace Shop.Api.Controllers
         [Authorize]
         [HttpGet]
 
-        public async Task<ActionResult<ICollection<MerchantDto>>> GetAll([FromQuery] int page, [FromQuery] int pageSize)
+        public async Task<ActionResult<ICollection<MerchantDto>>> GetAll([FromQuery] int page = 1, [FromQuery] int pageSize = 20)
         {
             var merchantDtos = await _merchantService.GetAllAsync(page, pageSize);
 
@@ -103,6 +103,23 @@ namespace Shop.Api.Controllers
             var userId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
 
             await _merchantService.DisableMerchantAsync(userId, merchantId);
+
+            return NoContent();
+        }
+
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+
+        [Authorize(Roles = "Admin,Merchant")]
+        [HttpPut("{merchantId}/enable")]
+
+        public async Task<ActionResult> EnableMerchant([FromRoute] int merchantId)
+        {
+            var userId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
+
+            await _merchantService.EnableMerchantAsync(userId, merchantId);
 
             return NoContent();
         }

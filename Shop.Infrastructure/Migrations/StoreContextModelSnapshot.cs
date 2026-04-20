@@ -107,6 +107,9 @@ namespace Shop.Infrastructure.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
 
+                    b.Property<int>("CompanyTypeId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Description")
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
@@ -122,10 +125,77 @@ namespace Shop.Infrastructure.Migrations
                     b.HasIndex("CompanyName")
                         .IsUnique();
 
+                    b.HasIndex("CompanyTypeId");
+
                     b.HasIndex("MerchantId")
                         .IsUnique();
 
                     b.ToTable("Companies");
+                });
+
+            modelBuilder.Entity("Shop.Core.Entities.CompanyType", b =>
+                {
+                    b.Property<int>("CompanyTypeId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("CompanyTypeId"));
+
+                    b.Property<string>("CompanyTypeName")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.HasKey("CompanyTypeId");
+
+                    b.ToTable("CompanyTypes");
+
+                    b.HasData(
+                        new
+                        {
+                            CompanyTypeId = 1,
+                            CompanyTypeName = "Restaurant"
+                        },
+                        new
+                        {
+                            CompanyTypeId = 2,
+                            CompanyTypeName = "Fast Food"
+                        },
+                        new
+                        {
+                            CompanyTypeId = 3,
+                            CompanyTypeName = "Café"
+                        },
+                        new
+                        {
+                            CompanyTypeId = 4,
+                            CompanyTypeName = "Bakery"
+                        },
+                        new
+                        {
+                            CompanyTypeId = 5,
+                            CompanyTypeName = "Dessert / Sweets"
+                        },
+                        new
+                        {
+                            CompanyTypeId = 6,
+                            CompanyTypeName = "Catering"
+                        },
+                        new
+                        {
+                            CompanyTypeId = 7,
+                            CompanyTypeName = "Grocery / Supermarket"
+                        },
+                        new
+                        {
+                            CompanyTypeId = 8,
+                            CompanyTypeName = "Food Delivery"
+                        },
+                        new
+                        {
+                            CompanyTypeId = 9,
+                            CompanyTypeName = "Water / Beverages"
+                        });
                 });
 
             modelBuilder.Entity("Shop.Core.Entities.Merchant", b =>
@@ -145,6 +215,43 @@ namespace Shop.Infrastructure.Migrations
                         .IsUnique();
 
                     b.ToTable("Merchants");
+                });
+
+            modelBuilder.Entity("Shop.Core.Entities.MerchantApplication", b =>
+                {
+                    b.Property<int>("MerchantApplicationId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("MerchantApplicationId"));
+
+                    b.Property<string>("CompanyName")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<int>("CompanyTypeId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("MerchantApplicationId");
+
+                    b.HasIndex("CompanyTypeId");
+
+                    b.ToTable("MerchantApplications");
                 });
 
             modelBuilder.Entity("Shop.Core.Entities.Product", b =>
@@ -397,11 +504,19 @@ namespace Shop.Infrastructure.Migrations
 
             modelBuilder.Entity("Shop.Core.Entities.Company", b =>
                 {
+                    b.HasOne("Shop.Core.Entities.CompanyType", "CompanyType")
+                        .WithMany("Companies")
+                        .HasForeignKey("CompanyTypeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("Shop.Core.Entities.Merchant", "Merchant")
                         .WithOne("Company")
                         .HasForeignKey("Shop.Core.Entities.Company", "MerchantId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("CompanyType");
 
                     b.Navigation("Merchant");
                 });
@@ -415,6 +530,17 @@ namespace Shop.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Shop.Core.Entities.MerchantApplication", b =>
+                {
+                    b.HasOne("Shop.Core.Entities.CompanyType", "CompanyType")
+                        .WithMany("MerchantApplications")
+                        .HasForeignKey("CompanyTypeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CompanyType");
                 });
 
             modelBuilder.Entity("Shop.Core.Entities.Product", b =>
@@ -493,6 +619,13 @@ namespace Shop.Infrastructure.Migrations
             modelBuilder.Entity("Shop.Core.Entities.Company", b =>
                 {
                     b.Navigation("Products");
+                });
+
+            modelBuilder.Entity("Shop.Core.Entities.CompanyType", b =>
+                {
+                    b.Navigation("Companies");
+
+                    b.Navigation("MerchantApplications");
                 });
 
             modelBuilder.Entity("Shop.Core.Entities.Merchant", b =>

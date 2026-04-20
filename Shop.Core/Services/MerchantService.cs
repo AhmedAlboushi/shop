@@ -17,8 +17,13 @@ namespace Shop.Core.Services
         }
 
         public async Task<MerchantDto> CreateMerchantAsync(CreateMerchantDto merchantDto)
-        {       
-            if (await _unitOfWork.Merchants.MerchantExistsForUser(merchantDto.UserId))
+        {
+
+
+            if (!await _unitOfWork.Users.DoesUserExistByIdAsync(merchantDto.UserId))
+                throw new KeyNotFoundException("User doesn't exist");
+
+            if (await _unitOfWork.Merchants.DoesMerchantExistForUserAsync(merchantDto.UserId))
                 throw new InvalidOperationException("User already linked to a merchant");
 
             var merchant = new Merchant()
@@ -35,7 +40,7 @@ namespace Shop.Core.Services
                 MerchantId = merchant.MerchantId,
                 UserId = merchant.UserId,
                 UserName = merchant.User.UserName,
-                CompanyName = merchant.Company.CompanyName,
+                CompanyName = merchant.Company?.CompanyName ?? "No Company Found",
             };
         }
 
@@ -44,7 +49,7 @@ namespace Shop.Core.Services
             var merchant = await _unitOfWork.Merchants.GetByIdAsync(merchantId)
                 ?? throw new KeyNotFoundException("Merchant doesn't exist");
 
-            await _permissionService.MerchantAuthorizationAsync(userId, merchant);
+             _permissionService.MerchantAuthorizationAsync(userId, merchant);
 
 
 
@@ -55,6 +60,28 @@ namespace Shop.Core.Services
 
 
             merchant.User.IsActive = false;
+
+            _unitOfWork.Merchants.Update(merchant);
+
+            await _unitOfWork.CompleteAsync();
+        }
+
+        public async Task EnableMerchantAsync(int userId, int merchantId)
+        {
+            var merchant = await _unitOfWork.Merchants.GetByIdAsync(merchantId)
+           ?? throw new KeyNotFoundException("Merchant doesn't exist");
+
+             _permissionService.MerchantAuthorizationAsync(userId, merchant);
+
+
+
+            if (merchant.User.IsActive == true)
+                throw new InvalidOperationException("Merchant is enabled already");
+
+
+
+
+            merchant.User.IsActive = true;
 
             _unitOfWork.Merchants.Update(merchant);
 
@@ -72,7 +99,7 @@ namespace Shop.Core.Services
                 MerchantId = m.MerchantId,
                 UserId = m.UserId,
                 UserName = m.User.UserName,
-                CompanyName = m.Company.CompanyName,
+                CompanyName = m.Company?.CompanyName ?? "No Company Found",
                 IsActive = m.User.IsActive,
             }).ToList();
           
@@ -88,8 +115,8 @@ namespace Shop.Core.Services
             {
                 MerchantId = merchant.MerchantId,
                 UserId = merchant.UserId,
-                CompanyName=merchant.Company.CompanyName,
-                UserName=merchant.User.UserName,
+                CompanyName = merchant.Company?.CompanyName ?? "No Company Found",
+                UserName = merchant.User.UserName,
                 IsActive=merchant.User.IsActive,
             };
         }
@@ -109,7 +136,7 @@ namespace Shop.Core.Services
             {
                 MerchantId = merchant.MerchantId,
                 UserId = merchant.UserId,
-                CompanyName = merchant.Company.CompanyName,
+                CompanyName = merchant.Company?.CompanyName ?? "No Company Found",
                 UserName = merchant.User.UserName,
                 IsActive = merchant.User.IsActive,
             };
@@ -129,7 +156,7 @@ namespace Shop.Core.Services
             {
                 MerchantId = merchant.MerchantId,
                 UserId = merchant.UserId,
-                CompanyName = merchant.Company.CompanyName,
+                CompanyName = merchant.Company?.CompanyName ?? "No Company Found",
                 UserName = merchant.User.UserName,
                 IsActive = merchant.User.IsActive,
             };

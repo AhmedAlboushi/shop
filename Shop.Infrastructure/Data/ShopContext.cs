@@ -23,6 +23,10 @@ namespace Shop.Infrastructure.Data
 
         public DbSet<Company> Companies { get; set; }
 
+        public DbSet<CompanyType> CompanyTypes { get; set; }
+
+        public DbSet<MerchantApplication> MerchantApplications { get; set; }
+
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -109,9 +113,7 @@ namespace Shop.Infrastructure.Data
             });
 
             modelBuilder.Entity<Merchant>(entity =>
-            {
-              
-
+            {           
                 entity.HasOne(m => m.User)
                       .WithOne()
                       .HasForeignKey<Merchant>(m => m.UserId);
@@ -150,6 +152,45 @@ namespace Shop.Infrastructure.Data
                 entity.HasMany(c => c.Products)
                       .WithOne(p => p.Company)
                       .HasForeignKey(p => p.CompanyId);
+
+                entity.HasOne(c => c.CompanyType)
+                      .WithMany(ct => ct.Companies)
+                      .HasForeignKey(c => c.CompanyTypeId);
+            });
+
+            modelBuilder.Entity<CompanyType>(entity =>
+            {
+                entity.Property(ct => ct.CompanyTypeName)
+                      .HasMaxLength(50)
+                      .IsRequired();
+
+                entity.HasData(
+                     new CompanyType { CompanyTypeId = 1, CompanyTypeName = "Restaurant" },
+                     new CompanyType { CompanyTypeId = 2, CompanyTypeName = "Fast Food" },
+                     new CompanyType { CompanyTypeId = 3, CompanyTypeName = "Café" },
+                     new CompanyType { CompanyTypeId = 4, CompanyTypeName = "Bakery" },
+                     new CompanyType { CompanyTypeId = 5, CompanyTypeName = "Dessert / Sweets" },
+                     new CompanyType { CompanyTypeId = 6, CompanyTypeName = "Catering" },
+                     new CompanyType { CompanyTypeId = 7, CompanyTypeName = "Grocery / Supermarket" },
+                     new CompanyType { CompanyTypeId = 8, CompanyTypeName = "Food Delivery" },
+                     new CompanyType { CompanyTypeId = 9, CompanyTypeName = "Water / Beverages" }
+                     );
+            });
+
+            modelBuilder.Entity<MerchantApplication>(entity =>
+            {
+                entity.Property(ma=>ma.CompanyName)
+                      .HasMaxLength(50)
+                      .IsRequired();
+
+                entity.Property(ma => ma.Description)
+                      .HasMaxLength(500)
+                      .IsRequired();
+
+                entity.HasOne(ma=>ma.CompanyType)
+                      .WithMany(ct=>ct.MerchantApplications)
+                      .HasForeignKey(ma=>ma.CompanyTypeId);
+                
             });
         }
     }

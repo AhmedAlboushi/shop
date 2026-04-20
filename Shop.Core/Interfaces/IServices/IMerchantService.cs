@@ -10,8 +10,10 @@ namespace Shop.Core.Interfaces.IServices
         Task<MerchantDto> CreateMerchantAsync(CreateMerchantDto merchantDto);
         Task UpdateCompanyNameAsync(UpdateMerchantDto merchantDto);
         Task DisableMerchantAsync(int userId,int merchantId);
+        Task EnableMerchantAsync(int userId, int merchantId);
         Task<MerchantDto?> GetByEmailAsync(string email);
         Task<MerchantDto?> GetByCompanyNameAsync(string companyName);
+
 
     }
 }

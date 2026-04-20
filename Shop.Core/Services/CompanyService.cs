@@ -20,11 +20,13 @@ namespace Shop.Core.Services
 
         public async Task<CompanyDto> CreateCompanyAsync(CreateCompanyDto companyDto)
         {
+            if(!await _unitOfWork.Merchants.DoesMerchantExistAsync(companyDto.MerchantId))
+                throw new KeyNotFoundException("Merchant doesn't exist");
 
-            if(await _unitOfWork.Companies.DoesCompanyNameExistAsync(companyDto.CompanyName))
+            if (await _unitOfWork.Companies.DoesCompanyNameExistAsync(companyDto.CompanyName))
                 throw new InvalidOperationException("Company name already exists");
 
-            if (await _unitOfWork.Companies.ExistsForMerchantAsync(companyDto.MerchantId))
+            if (await _unitOfWork.Companies.DoesMerchantHaveCompanyAsync(companyDto.MerchantId))
                 throw new InvalidOperationException("Merchant already connected to a company");
 
             var company = new Company()
@@ -67,11 +69,13 @@ namespace Shop.Core.Services
 
         public async Task<CompanyDto?> GetByCompanyNameAsync(string companyName)
         {
-            var company = await _unitOfWork.Companies.GetByCompanyNameAsync(companyName) 
-                ?? throw new KeyNotFoundException("Company doesn't exist");
+            var company = await _unitOfWork.Companies.GetByCompanyNameAsync(companyName);
+
+            if(company == null)
+                throw new KeyNotFoundException("Company doesn't exist");
 
             if (company.IsActive == false)
-                throw new InvalidOperationException("Company isn't active");
+                throw new KeyNotFoundException("Company isn't active");
 
             return new CompanyDto()
             {
@@ -119,8 +123,14 @@ namespace Shop.Core.Services
 
         public async Task UpdateCompanyAsync(int userId,int companyId,UpdateCompanyDto companyDto)
         {
-            var company = await _unitOfWork.Companies.GetByIdAsync(companyId)
-                ?? throw new KeyNotFoundException("Company doesn't exist");
+            var company = await _unitOfWork.Companies.GetByIdAsync(companyId);
+
+            if(company == null)
+                throw new KeyNotFoundException("Company doesn't exist");
+
+            if(company.IsActive == false)
+                throw new KeyNotFoundException("Company isn't active");
+
 
             await _permissionService.CompanyAuthorizationAsync(userId, company);
 

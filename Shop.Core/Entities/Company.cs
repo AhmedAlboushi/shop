@@ -7,6 +7,8 @@ namespace Shop.Core.Entities
 
         public int MerchantId { get; set; }
 
+        public int CompanyTypeId { get; set; }
+
         public string CompanyName { get; set; }
 
         public string? Description { get; set; }
@@ -14,6 +16,8 @@ namespace Shop.Core.Entities
         public bool IsActive { get; set; }
 
         public Merchant Merchant { get; set; }
+
+        public CompanyType CompanyType { get; set; }
 
         public ICollection<Product> Products { get; set; }
     }

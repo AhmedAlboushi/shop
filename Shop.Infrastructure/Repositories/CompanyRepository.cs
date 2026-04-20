@@ -31,7 +31,7 @@ namespace Shop.Infrastructure.Repositories
                 .AnyAsync(c => c.CompanyName == companyName);
         }
 
-        public async Task<bool> ExistsForMerchantAsync(int merchantId)
+        public async Task<bool> DoesMerchantHaveCompanyAsync(int merchantId)
         {
             return await _companyContext.Companies
                 .AnyAsync(c=>c.MerchantId == merchantId);

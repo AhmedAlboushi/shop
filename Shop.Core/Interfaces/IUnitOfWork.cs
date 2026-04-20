@@ -10,6 +10,9 @@ namespace Shop.Core.Interfaces
 
         ICompanyRepository Companies { get; }
 
+        IMerchantApplicationRepository MerchantApplications { get; }
+
+        ICompanyTypeRepository CompanyTypes { get; }
         Task<int> CompleteAsync();
     }
 }

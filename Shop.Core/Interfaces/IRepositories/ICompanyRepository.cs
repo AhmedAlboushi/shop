@@ -18,6 +18,6 @@ namespace Shop.Core.Interfaces.IRepositories
         Task<bool> DoesCompanyExistAsync(int companyId);
 
         Task<bool> DoesCompanyNameExistAsync(string companyName);
-        Task<bool> ExistsForMerchantAsync(int merchantId);
+        Task<bool> DoesMerchantHaveCompanyAsync(int merchantId);
     }
 }
