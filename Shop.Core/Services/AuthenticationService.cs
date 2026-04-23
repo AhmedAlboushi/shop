@@ -69,8 +69,9 @@ namespace Shop.Core.Services
         {
             var user = await _unitOfWork.Users.GetByEmailAsync(request.Email);
 
-            if (user == null) 
-                throw new KeyNotFoundException("Credentials are wrong");
+            if (user == null)
+                // we return this instead of KeyNotFound to hide whether the email exists in the system.
+                throw new UnauthorizedAccessException("Credentials are wrong");
 
             if (!user.IsActive)
                 throw new UnauthorizedAccessException("User is InActive");
@@ -111,7 +112,7 @@ namespace Shop.Core.Services
             var user = await _unitOfWork.Users.GetByEmailAsync(request.Email);
 
             if (user == null)
-                throw new KeyNotFoundException("User doesn't exist");
+                throw new UnauthorizedAccessException("Credentials are wrong");
 
             if (!user.IsActive)
                 throw new UnauthorizedAccessException("User is InActive");
